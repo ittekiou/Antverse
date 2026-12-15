@@ -1,1 +1,25 @@
-{}
+{
+ "eatif-commons": [
+  "https://ittekiou.github.io/EAT-IF/TRACE-0001.html",
+  "https://ittekiou.github.io/EAT-IF/TRACE-0002.html",
+  "https://ittekiou.github.io/EAT-IF/TRACE-0003.html",
+  "https://ittekiou.github.io/EAT-IF/TRACE-0004.html",
+  "https://ittekiou.github.io/EAT-IF/TRACE-0005.html",
+  "https://ittekiou.github.io/EAT-IF/TRACE-0006.html"
+ ],
+ "eatif-kyoei": [
+  "ittekiou/EAT-IF@kyoei/diary/2026-11-05.md",
+  "ittekiou/EAT-IF@kyoei/diary/2026-11-06.md",
+  "ittekiou/EAT-IF@kyoei/diary/2026-11-09.md"
+ ],
+ "eatif-tsuzune": [
+  "ittekiou/EAT-IF@tsuzune/diary/2026-11-05-yoru.md",
+  "ittekiou/EAT-IF@tsuzune/diary/2026-11-05.md",
+  "ittekiou/EAT-IF@tsuzune/diary/2026-11-06.md",
+  "ittekiou/EAT-IF@tsuzune/diary/2026-11-09.md",
+  "ittekiou/EAT-IF@tsuzune/diary/2026-11-15.md"
+ ],
+ "eatif-youri": [
+  "ittekiou/EAT-IF@youri/diary/2026-11-11.md"
+ ]
+}
