@@ -8,6 +8,30 @@ import urllib.parse
 import urllib.request
 
 PDS = "https://bsky.social"
+MAX_THUMB = 950_000          # 青空のカードの絵は 1MB まで。少し余裕をみる
+MAX_FETCH = 20_000_000       # 取りに行くのは 20MB まで
+
+
+def shrink(data):
+    """大きな絵を、横1200px以内の JPEG にして 1MB 未満まで縮める（Pillow がなければ諦める）"""
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(data))
+        im = im.convert("RGB")
+        im.thumbnail((1200, 1200))
+        for q in (85, 75, 65, 55, 45):
+            buf = io.BytesIO()
+            im.save(buf, "JPEG", quality=q, optimize=True)
+            if buf.tell() <= MAX_THUMB:
+                return buf.getvalue()
+        im.thumbnail((800, 800))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=60, optimize=True)
+        return buf.getvalue() if buf.tell() <= MAX_THUMB else None
+    except Exception as e:
+        print(f"  （絵を縮められませんでした：{e}）")
+        return None
 
 
 def _req(path, body=None, token=None, method="POST", query=None):
@@ -43,13 +67,21 @@ class Sky:
         return uris
 
     def upload_thumb(self, url):
-        """リンクカードの絵（1MB未満の画像だけ）。失敗しても投稿はする"""
+        """リンクカードの絵。1MBを超える絵は、縮めてから載せる。失敗しても投稿はする"""
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Antverse-delivery"})
-            with urllib.request.urlopen(req, timeout=20) as r:
-                data, ctype = r.read(1_000_001), r.headers.get("Content-Type", "image/png")
-            if len(data) > 1_000_000 or not ctype.startswith("image/"):
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data, ctype = r.read(MAX_FETCH + 1), r.headers.get("Content-Type", "image/png")
+            if len(data) > MAX_FETCH or not ctype.startswith("image/"):
+                print(f"  （カードの絵を使えません：{ctype}, {len(data)} bytes）")
                 return None
+            if len(data) > MAX_THUMB:
+                small = shrink(data)
+                if not small:
+                    print(f"  （カードの絵が大きすぎて縮められませんでした：{len(data)} bytes）")
+                    return None
+                print(f"  （カードの絵を縮めました：{len(data)} → {len(small)} bytes）")
+                data, ctype = small, "image/jpeg"
             up = urllib.request.Request(f"{PDS}/xrpc/com.atproto.repo.uploadBlob", data=data, method="POST",
                                         headers={"Content-Type": ctype, "Authorization": f"Bearer {self.token}"})
             with urllib.request.urlopen(up, timeout=30) as r:
