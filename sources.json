@@ -37,6 +37,12 @@
       "path": "youri/diary/",
       "thumb": "https://ittekiou.github.io/EAT-IF/assets/ogp.png",
       "pages_base": "https://ittekiou.github.io/EAT-IF/"
+    },
+    {
+      "id": "mistubo",
+      "type": "feed",
+      "label": "🍯 MISTUBO｜蜜房",
+      "url": "https://jimt.hatenablog.jp/feed"
     }
   ]
 }

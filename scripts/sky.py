@@ -69,10 +69,14 @@ class Sky:
             record["embed"] = {"$type": "app.bsky.embed.external",
                                "external": {"uri": link["uri"], "title": link["title"][:300],
                                             "description": link.get("description", "")[:300]}}
-            if link.get("thumb"):
-                blob = self.upload_thumb(link["thumb"])
+            thumbs = link.get("thumb") or []
+            if isinstance(thumbs, str):
+                thumbs = [thumbs]
+            for t in thumbs:          # 前から順に試して、最初に付いた絵を使う（1MB超などは次へ）
+                blob = self.upload_thumb(t)
                 if blob:
                     record["embed"]["external"]["thumb"] = blob
+                    break
         res = _req("com.atproto.repo.createRecord",
                    {"repo": self.did, "collection": "app.bsky.feed.post", "record": record},
                    token=self.token)

@@ -135,9 +135,11 @@ def main():
         if i["url"] in already:
             print(f"[{sid}] すでに青空にあるので記録だけ：{i['url']}")
         else:
-            url = sky.post(compose(src, i), {"uri": i["url"], "title": i["title"] or "EAT-IF",
+            # カードの絵：記事ごとの絵を先に試し、だめなら源の看板（thumb）
+            thumbs = [t for t in (i.get("image"), src.get("thumb")) if t]
+            url = sky.post(compose(src, i), {"uri": i["url"], "title": i["title"] or src["label"],
                                              "description": i.get("summary", ""),
-                                             "thumb": src.get("thumb")})
+                                             "thumb": thumbs})
             print(f"[{sid}] 運びました：{url}")
             already.add(i["url"])
             sent += 1

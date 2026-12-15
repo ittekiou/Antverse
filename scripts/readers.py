@@ -2,7 +2,8 @@
 
 どの取得口も、同じ形の「荷物」のリストを返す。
   {"key": 重複判定に使う一意の値, "title": 題, "date": "YYYY-MM-DD" か "",
-   "url": 原文へのリンク, "summary": 短い紹介（なくてもよい）}
+   "url": 原文へのリンク, "summary": 短い紹介（なくてもよい）,
+   "image": 記事ごとの絵のURL（フィードにあれば。なければ ""）}
 
 - feed：RSS／Atom を読む（Feed Reader）
 - nest：GitHub の巣のフォルダから .md を拾う（Nest Reader）
@@ -30,6 +31,27 @@ def _strip_tags(s):
 
 
 # ---------- Feed Reader ----------
+MEDIA = "{http://search.yahoo.com/mrss/}"
+IMG_EXT = re.compile(r"\.(png|jpe?g|gif|webp)(\?|$)", re.I)
+
+
+def _first_img(html):
+    m = re.search(r"<img[^>]+src=[\"']([^\"']+)[\"']", html or "", re.I)
+    return m.group(1) if m else ""
+
+
+def _pick_image(node, links, html):
+    """記事ごとの絵：enclosure（画像）→ media:thumbnail／media:content → 本文の最初の img"""
+    for href, typ in links:
+        if href and ((typ or "").startswith("image/") or (not typ and IMG_EXT.search(href))):
+            return href
+    for t in (MEDIA + "thumbnail", MEDIA + "content"):
+        m = node.find(t)
+        if m is not None and m.get("url") and (m.get("medium", "image") == "image"):
+            return m.get("url")
+    return _first_img(html)
+
+
 def parse_feed(xml_bytes):
     root = ET.fromstring(xml_bytes)
     items = []
@@ -47,8 +69,12 @@ def parse_feed(xml_bytes):
                     or e.findtext("a:updated", default="", namespaces=ns) or "")[:10]
             summ = e.findtext("a:summary", default="", namespaces=ns) or \
                 e.findtext("a:content", default="", namespaces=ns) or ""
+            encl = [(l.get("href", ""), l.get("type", "")) for l in e.findall("a:link", ns)
+                    if l.get("rel") == "enclosure"]
+            html = e.findtext("a:content", default="", namespaces=ns) or summ
             items.append({"key": eid, "title": (e.findtext("a:title", default="", namespaces=ns) or "").strip(),
-                          "date": date, "url": link, "summary": _strip_tags(summ)})
+                          "date": date, "url": link, "summary": _strip_tags(summ),
+                          "image": _pick_image(e, encl, html)})
     elif tag == "rss" or tag.endswith("}rss") or root.find("channel") is not None:  # RSS 2.0
         from email.utils import parsedate_to_datetime
         for it in root.iter("item"):
@@ -59,8 +85,11 @@ def parse_feed(xml_bytes):
                 d = parsedate_to_datetime(d).strftime("%Y-%m-%d") if d else ""
             except Exception:
                 d = ""
+            encl = [(en.get("url", ""), en.get("type", "")) for en in it.findall("enclosure")]
+            html = it.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or it.findtext("description") or ""
             items.append({"key": guid, "title": (it.findtext("title") or "").strip(),
-                          "date": d, "url": link, "summary": _strip_tags(it.findtext("description"))})
+                          "date": d, "url": link, "summary": _strip_tags(it.findtext("description")),
+                          "image": _pick_image(it, encl, html)})
     else:
         raise ValueError(f"対応していないフィードの形式です：{root.tag}")
     return items
