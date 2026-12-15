@@ -9,8 +9,8 @@ on:
         default: "dry-run"
         type: choice
         options: ["dry-run", "init", "deliver"]
-  schedule:
-    - cron: "7,37 * * * *"
+  # 定時便は GitHub の schedule ではなく、Cloudflare の目覚まし（antverse-alarm）が
+  # 30分おきに workflow_dispatch（mode: deliver）で起こす。cloudflare/antverse-alarm.js を参照。
 
 # 同時に二つ動かさない（二重配送の防止）
 concurrency:
@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main   # 待たされた回でも、いちばん新しい台帳から始める
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
