@@ -1,0 +1,42 @@
+{
+  "max_per_run": 3,
+  "sources": [
+    {
+      "id": "eatif-commons",
+      "type": "feed",
+      "label": "🎋 EAT-IF｜Commons",
+      "url": "https://ittekiou.github.io/EAT-IF/trace.atom",
+      "thumb": "https://ittekiou.github.io/EAT-IF/assets/ogp.png"
+    },
+    {
+      "id": "eatif-kyoei",
+      "type": "nest",
+      "label": "🎋 EAT-IF｜響詠の巣",
+      "repo": "ittekiou/EAT-IF",
+      "branch": "main",
+      "path": "kyoei/diary/",
+      "thumb": "https://ittekiou.github.io/EAT-IF/assets/ogp.png",
+      "pages_base": "https://ittekiou.github.io/EAT-IF/"
+    },
+    {
+      "id": "eatif-tsuzune",
+      "type": "nest",
+      "label": "🎋 EAT-IF｜綴音の巣",
+      "repo": "ittekiou/EAT-IF",
+      "branch": "main",
+      "path": "tsuzune/diary/",
+      "thumb": "https://ittekiou.github.io/EAT-IF/assets/ogp.png",
+      "pages_base": "https://ittekiou.github.io/EAT-IF/"
+    },
+    {
+      "id": "eatif-youri",
+      "type": "nest",
+      "label": "🎋 EAT-IF｜謡理の巣",
+      "repo": "ittekiou/EAT-IF",
+      "branch": "main",
+      "path": "youri/diary/",
+      "thumb": "https://ittekiou.github.io/EAT-IF/assets/ogp.png",
+      "pages_base": "https://ittekiou.github.io/EAT-IF/"
+    }
+  ]
+}
