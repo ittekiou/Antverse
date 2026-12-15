@@ -10,8 +10,8 @@ on:
         type: choice
         options: ["dry-run", "init", "deliver"]
   # テストが終わったら、下の2行の # を外して定期配送を始める（30分おき）
-  # schedule:
-  #   - cron: "7,37 * * * *"
+  schedule:
+    - cron: "7,37 * * * *"
 
 # 同時に二つ動かさない（二重配送の防止）
 concurrency:
